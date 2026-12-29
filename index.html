@@ -13,11 +13,26 @@
             <h1>Tic Tac Toe</h1>
         </header>
 
-        <p id="status" class="status" aria-live="polite">Player X to move</p>
+        <div class="setup">
+            <label class="field" for="player-x-name">
+                <span>Player X</span>
+                <input id="player-x-name" type="text" placeholder="Player X" maxlength="20" autocomplete="off">
+            </label>
+            <label class="field" for="player-o-name">
+                <span>Player O</span>
+                <input id="player-o-name" type="text" placeholder="Player O" maxlength="20" autocomplete="off">
+            </label>
+        </div>
 
-        <div id="board" class="board" aria-label="Tic Tac Toe board"></div>
+        <p id="status" class="status" aria-live="polite">Enter names and start the game</p>
 
-        <button id="reset" class="reset" type="button">New Game</button>
+        <div class="board-area">
+            <div id="board" class="board" aria-label="Tic Tac Toe board"></div>
+        </div>
+
+        <p id="result" class="result" role="status" aria-live="polite" hidden></p>
+
+        <button id="game-control" class="action" type="button">Start Game</button>
     </main>
 
     <script src="index.js"></script>

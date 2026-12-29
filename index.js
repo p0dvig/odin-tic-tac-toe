@@ -48,14 +48,18 @@ function createPlayer(playerType, playerSign) {
 
     return {
         type,
-        playerSign
+        playerSign,
+        name: `Player ${playerSign.toUpperCase()}`
     };
 }
 
 const DISPLAY_CONTROLLER = (function createDisplayController() {
     const boardContainer = document.querySelector("#board");
     const statusText = document.querySelector("#status");
-    const resetButton = document.querySelector("#reset");
+    const controlButton = document.querySelector("#game-control");
+    const resultDisplay = document.querySelector("#result");
+    const playerXInput = document.querySelector("#player-x-name");
+    const playerOInput = document.querySelector("#player-o-name");
 
     let renderBoard = (gameState) => {
         boardContainer.replaceChildren();
@@ -81,15 +85,44 @@ const DISPLAY_CONTROLLER = (function createDisplayController() {
         });
     };
 
-    let onResetClick = (handler) => {
-        resetButton.addEventListener("click", handler);
+    let getPlayerNames = () => [
+        playerXInput.value.trim() || "Player X",
+        playerOInput.value.trim() || "Player O"
+    ];
+
+    let setControlLabel = (label) => {
+        controlButton.textContent = label;
+    };
+
+    let onControlClick = (handler) => {
+        controlButton.addEventListener("click", handler);
+    };
+
+    let showResult = (message) => {
+        resultDisplay.textContent = message;
+        resultDisplay.hidden = false;
+    };
+
+    let hideResult = () => {
+        resultDisplay.hidden = true;
+        resultDisplay.textContent = "";
+    };
+
+    let setBoardActive = (active) => {
+        boardContainer.classList.toggle("is-inactive", !active);
+        boardContainer.setAttribute("aria-disabled", String(!active));
     };
 
     return {
         renderBoard,
         setStatus,
         onCellClick,
-        onResetClick
+        getPlayerNames,
+        setControlLabel,
+        onControlClick,
+        showResult,
+        hideResult,
+        setBoardActive
     };
 })();
 
@@ -101,6 +134,7 @@ const GAME = (function createGame() {
 
     let currentPlayerIndex = 0;
     let gameOver = false;
+    let gameActive = false;
 
     let playRound = (pos, player) => {
         if (!GAMEBOARD.isCellEmpty(pos)) return false;
@@ -130,32 +164,41 @@ const GAME = (function createGame() {
     };
 
     let updateStatus = () => {
-        const sign = players[currentPlayerIndex].playerSign.toUpperCase();
-        DISPLAY_CONTROLLER.setStatus(`Player ${sign} to move`);
+        const player = players[currentPlayerIndex];
+        const sign = player.playerSign.toUpperCase();
+        DISPLAY_CONTROLLER.setStatus(`${player.name} (${sign}) to move`);
     };
 
     let handleCellClick = (pos) => {
-        if (gameOver) return;
+        if (!gameActive || gameOver) return;
 
         const player = players[currentPlayerIndex];
 
         if (!playRound(pos, player)) {
             const sign = player.playerSign.toUpperCase();
-            DISPLAY_CONTROLLER.setStatus(`Spot already taken — Player ${sign} to move`);
+            DISPLAY_CONTROLLER.setStatus(
+                `Spot already taken — ${player.name} (${sign}) to move`
+            );
             return;
         }
 
         DISPLAY_CONTROLLER.renderBoard(GAMEBOARD.state);
 
         if (checkWin(GAMEBOARD.state, player.playerSign)) {
+            gameActive = false;
             gameOver = true;
-            DISPLAY_CONTROLLER.setStatus(`Player ${player.playerSign.toUpperCase()} wins!`);
+            DISPLAY_CONTROLLER.setStatus("Game over");
+            DISPLAY_CONTROLLER.showResult(`${player.name} wins!`);
+            DISPLAY_CONTROLLER.setBoardActive(false);
             return;
         }
 
         if (GAMEBOARD.isFull()) {
+            gameActive = false;
             gameOver = true;
-            DISPLAY_CONTROLLER.setStatus("It's a draw!");
+            DISPLAY_CONTROLLER.setStatus("Game over");
+            DISPLAY_CONTROLLER.showResult("It's a draw!");
+            DISPLAY_CONTROLLER.setBoardActive(false);
             return;
         }
 
@@ -163,18 +206,38 @@ const GAME = (function createGame() {
         updateStatus();
     };
 
-    let resetGame = () => {
+    let startGame = () => {
+        const [xName, oName] = DISPLAY_CONTROLLER.getPlayerNames();
+        players[0].name = xName;
+        players[1].name = oName;
+
         GAMEBOARD.resetBoard();
         currentPlayerIndex = 0;
+        gameActive = true;
         gameOver = false;
+        DISPLAY_CONTROLLER.hideResult();
+        DISPLAY_CONTROLLER.setBoardActive(true);
+        DISPLAY_CONTROLLER.setControlLabel("Restart Game");
         DISPLAY_CONTROLLER.renderBoard(GAMEBOARD.state);
         updateStatus();
     };
 
+    let prepareSetup = () => {
+        GAMEBOARD.resetBoard();
+        currentPlayerIndex = 0;
+        gameActive = false;
+        gameOver = false;
+        DISPLAY_CONTROLLER.hideResult();
+        DISPLAY_CONTROLLER.setBoardActive(false);
+        DISPLAY_CONTROLLER.setControlLabel("Start Game");
+        DISPLAY_CONTROLLER.renderBoard(GAMEBOARD.state);
+        DISPLAY_CONTROLLER.setStatus("Enter names and start the game");
+    };
+
     let init = () => {
         DISPLAY_CONTROLLER.onCellClick(handleCellClick);
-        DISPLAY_CONTROLLER.onResetClick(resetGame);
-        resetGame();
+        DISPLAY_CONTROLLER.onControlClick(startGame);
+        prepareSetup();
     };
 
     init();
@@ -182,6 +245,6 @@ const GAME = (function createGame() {
     return {
         playRound,
         checkWin,
-        resetGame
+        startGame
     };
 })();
