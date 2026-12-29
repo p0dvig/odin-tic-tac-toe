@@ -1,6 +1,6 @@
 console.log("script loaded...");
 
-function createGameBoard() {
+const GAMEBOARD = function createGameBoard() {
     let gameBoardArr = [
         "-","-","-",
         "-","-","-",
@@ -26,7 +26,7 @@ function createGameBoard() {
         updateBoard,
         resetBoard
     };
-}
+}();
 
 function createPlayer(playerType) {
     playerType = playerType.toLowerCase();
@@ -45,20 +45,10 @@ function createPlayer(playerType) {
     };
 }
 
-function createGame() {
+const GAME = function createGame() {
     return {  };
-}
-
-const gameBoard = createGameBoard();
+}();
 
 const human = createPlayer("human");
 const computer = createPlayer("computer");
-const GAME = createGame();
 
-
-// debugging
-console.log(gameBoard);
-
-console.log(GAME);
-console.log(human.name);
-console.log(computer.name);
