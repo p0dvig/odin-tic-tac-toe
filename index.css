@@ -1,0 +1,134 @@
+:root {
+    --bg: #f4f1ea;
+    --surface: #ffffff;
+    --cell: #fbfaf6;
+    --cell-hover: #f0ece1;
+    --line: #d8d2c4;
+    --ink: #1f2933;
+    --muted: #6b7280;
+    --x: #e4572e;
+    --o: #2a9d8f;
+    --radius: 20px;
+    --shadow: 0 24px 60px rgba(31, 41, 51, 0.12);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+    background: radial-gradient(circle at top, #fffdf7 0%, var(--bg) 55%, #e7e1d3 100%);
+    color: var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.game {
+    width: min(100%, 400px);
+    display: grid;
+    gap: 1rem;
+}
+
+.game__header {
+    text-align: center;
+}
+
+.eyebrow {
+    margin: 0 0 0.35rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 6vw, 2.25rem);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.status {
+    margin: 0;
+    min-height: 1.5em;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    aspect-ratio: 1;
+    padding: 12px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.board > div {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--cell);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-size: clamp(2.5rem, 12vw, 4rem);
+    font-weight: 800;
+    line-height: 1;
+    user-select: none;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.board > div:hover {
+    background: var(--cell-hover);
+    transform: translateY(-1px);
+}
+
+.board .x {
+    color: var(--x);
+}
+
+.board .o {
+    color: var(--o);
+}
+
+.reset {
+    justify-self: center;
+    padding: 0.75rem 1.5rem;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    background: var(--ink);
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.reset:hover {
+    background: transparent;
+    color: var(--ink);
+}
+
+.reset:active {
+    transform: scale(0.97);
+}
+
+.reset:focus-visible {
+    outline: 3px solid var(--o);
+    outline-offset: 3px;
+}

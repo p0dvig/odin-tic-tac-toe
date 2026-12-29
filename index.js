@@ -1,4 +1,4 @@
-console.log("script loaded...");
+const boardContainer = document.querySelector("#board");
 
 const GAMEBOARD = function createGameBoard() {
     let state = [
@@ -49,8 +49,9 @@ function createPlayer(playerType, playerSign) {
 }
 
 const GAME = function createGame() {
-    let playRound = (player) => {
-        if (!GAMEBOARD.updateBoard(player.playerSign)) return false;
+    let playRound = (pos, player) => {
+        if (GAMEBOARD.state[pos] !== "-") return false;
+        if (!GAMEBOARD.updateBoard(pos, player.playerSign)) return false;
     };
 
     let checkWin = (state, sign) => {
@@ -80,3 +81,13 @@ const GAME = function createGame() {
     };
 }();
 
+function displayBoard(gameState) {
+    boardContainer.replaceChildren();
+    gameState.forEach(cell => {
+        const block = document.createElement("div");
+        const mark = cell === "-" ? "" : cell;
+        block.innerText = mark;
+        block.className = mark ? `cell ${mark}` : "cell";
+        boardContainer.appendChild(block);
+    });
+}
