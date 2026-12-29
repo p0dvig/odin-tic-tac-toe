@@ -1,7 +1,7 @@
 console.log("script loaded...");
 
 const GAMEBOARD = function createGameBoard() {
-    let gameBoardArr = [
+    let state = [
         "-","-","-",
         "-","-","-",
         "-","-","-"
@@ -10,45 +10,73 @@ const GAMEBOARD = function createGameBoard() {
     let updateBoard = (pos, val) => {
         val = val.toLowerCase()
         if (val !== "x" && val !== "o") return false;
-        // TODO: check if pos is number first
-        if (pos < 1 || pos > 9) return false;
+        if (!Number.isInteger(pos) || pos < 1 || pos > 9) return false;
 
-        gameBoardArr[pos-1] = val;
+        state[pos-1] = val;
         return true;
-    }
+    };
 
     let resetBoard = () => {
-        gameBoardArr.fill("-");
-    }
+        state.fill("-");
+    };
 
     return { 
-        gameBoardArr,
+        state,
         updateBoard,
         resetBoard
     };
 }();
 
-function createPlayer(playerType) {
+function createPlayer(playerType, playerSign) {
     playerType = playerType.toLowerCase();
-    let name = "";
+    playerSign = playerSign.toLowerCase();
+    let type = "";
 
     if (playerType === "human") {
-        name = "human";
+        type = "human";
     } else if (playerType === "computer") {
-        name = "computer";
+        type = "computer";
     } else {
         return false;
-    }
+    };
+
+    if (playerSign !== "x" && playerSign !== "o") return false;
 
     return {
-        name
+        type,
+        playerSign
     };
 }
 
 const GAME = function createGame() {
-    return {  };
-}();
+    let playRound = (player) => {
+        if (!GAMEBOARD.updateBoard(player.playerSign)) return false;
+    };
 
-const human = createPlayer("human");
-const computer = createPlayer("computer");
+    let checkWin = (state, sign) => {
+        sign = sign.toLowerCase();
+
+        // check rows
+        if (state[0] === sign && state[1] === sign && state[2] === sign) return true;
+        if (state[3] === sign && state[4] === sign && state[5] === sign) return true;
+        if (state[6] === sign && state[7] === sign && state[8] === sign) return true;
+
+        // check columns
+        if (state[0] === sign && state[3] === sign && state[6] === sign) return true;
+        if (state[1] === sign && state[4] === sign && state[7] === sign) return true;
+        if (state[2] === sign && state[5] === sign && state[8] === sign) return true;
+
+        // check diagonals
+        if (state[0] === sign && state[4] === sign && state[8] === sign) return true;
+        if (state[2] === sign && state[4] === sign && state[6] === sign) return true;
+
+        // no win yet
+        return false;
+    };
+
+    return {
+        playRound,
+        checkWin
+    };
+}();
 
